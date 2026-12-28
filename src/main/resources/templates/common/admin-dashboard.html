@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internal Governance Dashboard</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body { background: #f1f5f9; }
+        .topbar { background: #0f172a; color: #e2e8f0; border-radius: 14px; }
+        .hero { background: linear-gradient(135deg, #1d4ed8, #2563eb); color: #fff; border-radius: 14px; padding: 24px; }
+        .action-card { border: 1px solid #e2e8f0; border-radius: 12px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .action-card:hover { transform: translateY(-2px); box-shadow: 0 14px 24px rgba(15, 23, 42, 0.12); }
+        .metric-card { border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff; }
+        .metric-icon { width: 40px; height: 40px; border-radius: 10px; display: inline-block; font-size: 1.1rem; line-height: 40px; text-align: center; background: #eff6ff; color: #1d4ed8; }
+        .section-title { font-size: 0.9rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+    </style>
+</head>
+<body>
+<div class="container py-4 py-md-5">
+
+    <div th:if="${param.error != null and param.error[0] == 'unauthorized'}"
+         class="alert alert-danger alert-dismissible fade show border-start border-danger border-4 shadow-sm mb-4" role="alert">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+            <span class="fw-bold">Access Denied: You are not authorized to access that specific operational module or restricted layout resource!</span>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div class="topbar px-3 py-2 mb-3 d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-shield-lock"></i>
+            <span class="small fw-semibold">Administration Terminal Console</span>
+        </div>
+        <form th:action="@{/auth/logout}" method="post" class="mb-0">
+            <button type="submit" class="btn btn-sm btn-outline-light">Logout</button>
+        </form>
+    </div>
+
+    <div class="hero mb-4 shadow-sm">
+        <div class="section-title text-white-50">Authorized Portal Environment</div>
+        <h1 class="h3 mb-2">Welcome, <span class="text-warning fw-bold" th:text="${loggedInRole}">Admin</span></h1>
+        <p class="mb-0 small text-white-50">
+            Authenticated Session Principle Token ID: <span class="fw-semibold text-white" th:text="${loggedInUsername}">admin_root</span>
+        </p>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4" th:if="${loggedInRole == 'Admin' or loggedInRole == 'Department Head'}">
+            <div class="metric-card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <p class="small text-secondary mb-0">Workflow Stages</p>
+                    <span class="metric-icon"><i class="bi bi-diagram-3"></i></span>
+                </div>
+                <h2 class="h6 mb-0 text-dark fw-bold">Active Approvals Queue</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4" th:if="${loggedInRole == 'Admin' or loggedInRole == 'Verification Officer' or loggedInRole == 'Department Head'}">
+            <div class="metric-card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <p class="small text-secondary mb-0">Documents State</p>
+                    <span class="metric-icon"><i class="bi bi-file-earmark-check"></i></span>
+                </div>
+                <h2 class="h6 mb-0 text-dark fw-bold">Verification Engine Target</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4" th:if="${loggedInRole == 'Grievance Officer' or loggedInRole == 'Department Head'}">
+            <div class="metric-card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <p class="small text-secondary mb-0">Grievances Counter</p>
+                    <span class="metric-icon"><i class="bi bi-chat-dots"></i></span>
+                </div>
+                <h2 class="h6 mb-0 text-dark fw-bold">Officer Resolution Queue</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6" th:if="${loggedInRole == 'Admin' or loggedInRole == 'Department Head'}">
+            <div class="card action-card shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h5 d-flex align-items-center gap-2"><i class="bi bi-kanban"></i> Workflow Queue</h2>
+                    <p class="text-muted mb-3">Review, approve, reject, or escalate service-request stages.</p>
+                    <a class="btn btn-primary w-100" th:href="@{/workflow}">Open Workflow</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6" th:if="${loggedInRole == 'Admin' or loggedInRole == 'Verification Officer' or loggedInRole == 'Department Head'}">
+            <div class="card action-card shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h5 d-flex align-items-center gap-2"><i class="bi bi-file-earmark-text"></i> Document Verification</h2>
+                    <p class="text-muted mb-3">Verify uploaded PDF documents and approve or reject them.</p>
+                    <a class="btn btn-primary w-100" th:href="@{/services/verifydocument}">Verify Documents</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6" th:if="${loggedInRole == 'Grievance Officer' or loggedInRole == 'Department Head'}">
+            <div class="card action-card shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h5 d-flex align-items-center gap-2"><i class="bi bi-person-workspace"></i> Grievance Officer View</h2>
+                    <p class="text-muted mb-3">Open the officer dashboard to process citizen grievances.</p>
+                    <a class="btn btn-outline-primary w-100" th:href="@{/grievances/officer/dashboard}">Open Grievances</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6" th:if="${loggedInRole == 'Admin' or loggedInRole == 'Department Head'}">
+            <div class="card action-card shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h5 d-flex align-items-center gap-2"><i class="bi bi-clock-history"></i> Workflow History</h2>
+                    <p class="text-muted mb-3">Search request-wise stage transitions and audit trail.</p>
+                    <a class="btn btn-outline-primary w-100" th:href="@{/workflow/history}">View History</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6" th:if="${loggedInRole == 'Department Head'}">
+            <div class="card action-card shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h5 d-flex align-items-center gap-2"><i class="bi bi-graph-up"></i> SLA Analytics</h2>
+                    <p class="text-muted mb-3">Monitor service level agreements and performance metrics.</p>
+                    <a class="btn btn-outline-success w-100" th:href="@{/analytics}">View Analytics</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <a class="btn btn-success shadow-sm" th:href="@{/}">Back to Landing Page</a>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script th:inline="javascript">
+    // 1. Flush both Session Storage and Local Storage entirely on clicking logout
+    const logoutForm = document.querySelector('form[action*="/auth/logout"]');
+    if (logoutForm) {
+        logoutForm.addEventListener('submit', function() {
+            window.sessionStorage.clear();
+            window.localStorage.clear();
+        });
+    }
+
+    // 2. Strict Navigation History Interceptor for Back/Forward Browser Arrows
+    // This runs immediately every time the page becomes visible, even from browser back-forward navigation
+    (function () {
+        window.onpageshow = function(event) {
+            if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+                // Instantly force-load fresh authentication status from server and dump cached view
+                window.location.replace(window.location.href);
+            }
+        };
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Analytics Dashboard — Admin Console</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/portal.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        body { background: #f1f5f9; }
+        .topbar { background: #0f172a; border-radius: 14px; color: #e2e8f0; }
+        .hero { background: linear-gradient(135deg, #1d4ed8, #2563eb); color: #fff; border-radius: 14px; padding: 24px; }
+        .metric-card { border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; padding: 20px; }
+        .metric-value { font-size: 2rem; font-weight: bold; color: #1d4ed8; }
+        .metric-label { font-size: 0.875rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; }
+        .chart-container { position: relative; height: 300px; margin-top: 20px; }
+        .compliance-good { color: #16a34a; }
+        .compliance-warning { color: #ea580c; }
+        .compliance-critical { color: #dc2626; }
+        .form-section { background: #fff; border-radius: 14px; padding: 24px; border: 1px solid #e2e8f0; }
+    </style>
+</head>
+<body>
+<div class="container-fluid px-4 py-4">
+
+    <!-- Topbar -->
+    <div class="topbar px-4 py-2 mb-4 d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-graph-up"></i>
+            <span class="fw-semibold small">Administration Console — SLA Analytics</span>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/admin/dashboard" class="btn btn-sm btn-outline-light">
+                <i class="bi bi-grid me-1"></i>Dashboard
+            </a>
+            <form th:action="@{/auth/logout}" method="post" class="mb-0">
+                <button type="submit" class="btn btn-sm btn-outline-light">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="hero mb-4 shadow-sm">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <p class="text-white-50 small mb-1 text-uppercase" style="letter-spacing:0.05em;">Performance Metrics</p>
+                <h1 class="h4 mb-1">SLA Analytics Dashboard</h1>
+                <p class="mb-0 text-white-50">Monitor service level agreements and performance across departments.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Metrics Section -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="metric-card shadow-sm">
+                <div class="metric-label mb-2">SLA Compliance Rate</div>
+                <div class="metric-value"
+                     th:classappend="${complianceRate} >= 95 ? ' compliance-good' : (${complianceRate} >= 80 ? ' compliance-warning' : ' compliance-critical')"
+                     th:text="${#numbers.formatDecimal(complianceRate, 1, 2)} + '%'">95.50%</div>
+                <small class="text-muted">Target: 95%</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="metric-card shadow-sm">
+                <div class="metric-label mb-2">Avg Turnaround Days</div>
+                <div class="metric-value" th:text="${#numbers.formatDecimal(averageTurnAroundDays, 1, 2)}">3.25</div>
+                <small class="text-muted">Processing time</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="metric-card shadow-sm">
+                <div class="metric-label mb-2">SLA Breaches</div>
+                <div class="metric-value text-danger" th:text="${breaches}">0</div>
+                <small class="text-muted">Escalated cases</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="metric-card shadow-sm">
+                <div class="metric-label mb-2">Total Requests</div>
+                <div class="metric-value text-info" th:text="${data != null ? data.size() : 0}">0</div>
+                <small class="text-muted">Processed this month</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="metric-card shadow-sm">
+                <h5 class="mb-3">Turnaround Days by Role</h5>
+                <div class="chart-container">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="metric-card shadow-sm">
+                <h5 class="mb-3">Compliance Breakdown</h5>
+                <div class="chart-container">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLA Query Form Section -->
+    <div class="form-section shadow-sm">
+        <h5 class="mb-3">Compute SLA by Department</h5>
+        <form th:action="@{/analytics/sla}" method="post">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label for="department" class="form-label">Department</label>
+                    <select name="department" id="department" class="form-select" required>
+                        <option value="">Select Department...</option>
+                        <option th:each="dept : ${departments}" th:value="${dept}" th:text="${dept}">Verification Officer</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="serviceType" class="form-label">Service Type</label>
+                    <select name="serviceType" id="serviceType" class="form-select" required>
+                        <option value="">Select Service...</option>
+                        <option th:each="service : ${services}" th:value="${service}" th:text="${service}">Birth Certificate</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="reportingMonth" class="form-label">Reporting Month</label>
+                    <input type="text" name="reportingMonth" id="reportingMonth" class="form-control" placeholder="e.g., June" required />
+                </div>
+            </div>
+            <div class="row g-3 mt-2">
+                <div class="col-md-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-calculator me-2"></i>Compute Analytics
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Service Requests Data Table Section -->
+    <div class="metric-card shadow-sm mt-4">
+        <h5 class="mb-3">Service Requests Overview</h5>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Citizen ID</th>
+                        <th>Service Type</th>
+                        <th>Submission Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="req : ${data}">
+                        <td th:text="${req.requestId}">1001</td>
+                        <td th:text="${req.citizenId}">C001</td>
+                        <td th:text="${req.serviceType}">Birth Certificate</td>
+                        <td th:text="${req.submissionDate}">2026-06-01</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${req.requestStatus.name() == 'APPROVED'} ? 'bg-success' :
+                                                  (${req.requestStatus.name() == 'REJECTED'} ? 'bg-danger' :
+                                                  (${req.requestStatus.name() == 'UNDER_REVIEW'} ? 'bg-warning text-dark' : 'bg-secondary'))"
+                                  th:text="${req.requestStatus}">SUBMITTED</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${data == null or data.isEmpty()}">
+                        <td colspan="5" class="text-center text-muted py-3">No service requests found</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    // Safely inline Thymeleaf model attributes into JS arrays
+    var barData = /*[[${chartBarData}]]*/ [0,0,0,0];
+    var pieData = /*[[${chartPieData}]]*/ [0,100];
+
+    // Bar Chart - Turnaround Days by Role
+    (function(){
+        var barCtx = document.getElementById('barChart').getContext('2d');
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Current', 'Verification Officer', 'Department Head', 'Average'],
+                datasets: [{
+                    label: 'Days',
+                    data: barData,
+                    backgroundColor: ['#3b82f6', '#8b5cf6', '#06b6d4', '#f59e0b'],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    })();
+
+    // Pie Chart - Compliance Breakdown
+    (function(){
+        var pieCtx = document.getElementById('pieChart').getContext('2d');
+        new Chart(pieCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Compliant', 'Non-Compliant'],
+                datasets: [{
+                    data: pieData,
+                    backgroundColor: ['#16a34a', '#dc2626'],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    })();
+    /*]]>*/
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

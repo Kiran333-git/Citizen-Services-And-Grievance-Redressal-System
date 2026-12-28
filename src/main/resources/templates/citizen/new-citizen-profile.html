@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Citizen Service Hub Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-primary shadow-sm mb-4">
+    <div class="container">
+        <span class="navbar-brand mb-0 h1 fw-bold">E-Governance Public Portal</span>
+        <a href="/" class="btn btn-light btn-sm fw-semibold px-3">Sign Out</a>
+    </div>
+</nav>
+
+<div class="container" style="max-width: 1000px;">
+
+    <!-- Flash success banner (shown after grievance submission via PRG redirect) -->
+    <div th:if="${grievanceSuccess}" class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+        <strong>✓</strong> <span th:text="${grievanceSuccess}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div class="card p-4 shadow-sm border-0 bg-white mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h2 class="fw-bold m-0">
+                    Welcome, <span class="text-primary" th:text="${citizen.fullName}">Citizen Name</span>!
+                </h2>
+                <p class="text-muted m-0 mt-1">Access your citizen portal services, track documents, or log grievance redressals.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 bg-white p-4 h-100">
+                <h4 class="fw-bold mb-3 text-dark fs-5">Identity Profile Details</h4>
+                <hr class="text-muted mt-0 mb-3" />
+
+                <div class="mb-3">
+                    <label class="text-muted small d-block">Citizen Account ID</label>
+                    <strong class="text-dark" th:text="${citizen.id}"></strong>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small d-block">National ID Proof Code</label>
+                    <strong class="text-dark" th:text="${citizen.nationalIdNumber}"></strong>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small d-block">Date of Birth</label>
+                    <strong class="text-dark" th:text="${citizen.dateOfBirth}"></strong>
+                </div>
+                <div class="mb-0">
+                    <label class="text-muted small d-block">Assigned District Domain</label>
+                    <strong class="text-dark" th:text="${citizen.district}"></strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="row g-4 h-100">
+
+                <div class="col-md-6">
+                    <div class="card shadow-sm border-0 bg-white p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="p-2 bg-primary-subtle text-primary rounded d-inline-block mb-3 fw-bold small">Module 2</div>
+                            <h4 class="fw-bold text-dark fs-5 mb-2">Citizen Services</h4>
+                            <p class="text-muted small lh-base">Apply for official government certificates, document verifications, state licenses, and check processing workflows.</p>
+                        </div>
+                        <a th:href="@{/services/applicationForm}" class="btn btn-primary w-100 fw-semibold mt-3">
+                            Apply for Services
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card shadow-sm border-0 bg-white p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="p-2 bg-danger-subtle text-danger rounded d-inline-block mb-3 fw-bold small">Module 3</div>
+                            <h4 class="fw-bold text-dark fs-5 mb-2">Register Grievance</h4>
+                            <p class="text-muted small lh-base">File a formal statutory complaint or dispute directly to relevant department desks and track resolution lifecycles.</p>
+                        </div>
+                        <a th:href="@{/grievances/citizen/log-form}" class="btn btn-danger w-100 fw-semibold mt-3">
+                            File a New Grievance
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm border-0 bg-white p-4 mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold text-dark fs-5 mb-0">My Service Requests</h4>
+            <span class="badge bg-primary-subtle text-primary" th:text="${#lists.size(serviceRequests)} + ' total'"></span>
+        </div>
+        <div th:if="${#lists.isEmpty(serviceRequests)}" class="text-muted small">No service requests raised yet.</div>
+        <div th:unless="${#lists.isEmpty(serviceRequests)}" class="table-responsive">
+            <table class="table table-sm align-middle">
+                <thead>
+                <tr>
+                    <th>Request ID</th>
+                    <th>Service</th>
+                    <th>Submitted On</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="request : ${serviceRequests}">
+                    <td th:text="|#Req-${request.requestId}|"></td>
+                    <td th:text="${request.serviceType}"></td>
+                    <td th:text="${request.submissionDate}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${request.requestStatus.name() == 'APPROVED'} ? 'bg-success' :
+                              (${request.requestStatus.name() == 'REJECTED'} ? 'bg-danger' :
+                              (${request.requestStatus.name() == 'UNDER_REVIEW'} ? 'bg-warning text-dark' : 'bg-secondary'))"
+                              th:text="${request.requestStatus}"></span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 bg-white p-4 mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold text-dark fs-5 mb-0">My Grievances</h4>
+            <span class="badge bg-danger-subtle text-danger" th:text="${#lists.size(grievances)} + ' total'"></span>
+        </div>
+        <div th:if="${#lists.isEmpty(grievances)}" class="text-muted small">No grievances logged yet.</div>
+        <div th:unless="${#lists.isEmpty(grievances)}" class="table-responsive">
+            <table class="table table-sm align-middle">
+                <thead>
+                <tr>
+                    <th>Grievance ID</th>
+                    <th>Department</th>
+                    <th>Subject</th>
+                    <th>Filed Date</th>
+                    <th>Status</th>
+                    <th>Feedback</th>
+                 </tr>
+                 </thead>
+                 <tbody>
+                 <tr th:each="grievance : ${grievances}">
+                    <td th:text="${grievance.grievanceId}"></td>
+                    <td th:text="${grievance.department.displayName}"></td>
+                    <td th:text="${grievance.subject}"></td>
+                    <td th:text="${grievance.filedDate}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${grievance.grievanceStatus.name() == 'RESOLVED' or grievance.grievanceStatus.name() == 'CLOSED'} ? 'bg-success' :
+                              (${grievance.grievanceStatus.name() == 'IN_PROGRESS'} ? 'bg-primary' :
+                              (${grievance.grievanceStatus.name() == 'ASSIGNED'} ? 'bg-warning text-dark' : 'bg-secondary'))"
+                              th:text="${grievance.grievanceStatus}"></span>
+                    </td>
+                    <td>
+                        <div th:if="${grievance.grievanceStatus.name() == 'RESOLVED' or grievance.grievanceStatus.name() == 'CLOSED'}">
+                            <div th:if="${#strings.isEmpty(grievance.feedback)}">
+                                <form th:action="@{/grievances/citizen/submit-feedback}" method="post" class="d-flex gap-2 align-items-center">
+                                    <input type="hidden" name="grievanceId" th:value="${grievance.grievanceId}">
+                                    <input type="text" name="feedback" class="form-control form-control-sm" maxlength="500" placeholder="Share your feedback" required>
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Submit</button>
+                                </form>
+                            </div>
+                            <div th:unless="${#strings.isEmpty(grievance.feedback)}" class="small text-success fw-semibold" th:text="${grievance.feedback}"></div>
+                        </div>
+                        <span th:unless="${grievance.grievanceStatus.name() == 'RESOLVED' or grievance.grievanceStatus.name() == 'CLOSED'}" class="text-muted small">Available after resolution</span>
+                    </td>
+                 </tr>
+                 </tbody>
+             </table>
+         </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

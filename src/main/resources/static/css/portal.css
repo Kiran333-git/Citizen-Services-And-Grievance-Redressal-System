@@ -1,0 +1,99 @@
+:root {
+    --portal-bg: #f1f5f9;
+    --portal-surface: #ffffff;
+    --portal-border: #e2e8f0;
+    --portal-text: #0f172a;
+    --portal-muted: #64748b;
+    --portal-primary: #2563eb;
+    --portal-success: #16a34a;
+}
+
+body {
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #eff6ff 0%, #f8fafc 42%, var(--portal-bg) 100%);
+    color: var(--portal-text);
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+}
+
+.navbar {
+    border-bottom: 1px solid var(--portal-border);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+.card,
+.card-custom,
+.hero-panel,
+.info-card,
+.metric-card,
+.topbar {
+    border: 1px solid var(--portal-border) !important;
+    border-radius: 14px !important;
+    background: var(--portal-surface) !important;
+    color: var(--portal-text) !important;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+
+.topbar {
+    background: #0f172a !important;
+    color: #e2e8f0 !important;
+}
+
+.hero {
+    background: linear-gradient(135deg, #1d4ed8, #2563eb) !important;
+    color: #fff !important;
+}
+
+.table {
+    border-color: var(--portal-border);
+}
+
+.table th {
+    background: #0f172a !important;
+    color: #e2e8f0 !important;
+    border-color: #334155 !important;
+}
+
+.table td {
+    border-color: var(--portal-border) !important;
+}
+
+.form-control,
+.form-select,
+.form-control-dark {
+    border-radius: 10px;
+    border: 1px solid #cbd5e1 !important;
+    background: #fff !important;
+    color: #0f172a !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #60a5fa !important;
+    box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.2) !important;
+}
+
+.btn {
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.btn-primary {
+    background-color: var(--portal-primary);
+    border-color: var(--portal-primary);
+}
+
+.btn-success {
+    background-color: var(--portal-success);
+    border-color: var(--portal-success);
+}
+
+.text-muted,
+.text-secondary,
+small {
+    color: var(--portal-muted) !important;
+}
+
+.page-shell {
+    max-width: 1100px;
+}
+

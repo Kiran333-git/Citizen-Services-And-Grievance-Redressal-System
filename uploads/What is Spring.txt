@@ -1,0 +1,67 @@
+What is Spring?
+
+
+
+----
+
+Why we need spring?
+
+to achieve loose coupling we need spring
+
+----
+how many dependency injections in spring?
+
+ constructor injection ,setter injection.  if we are using xml based there are only two. but if we are using annotation based there is one more injection- field injection
+
+----
+how to create object in spring?
+
+using DI(dependency injection),
+
+
+
+
+
+----
+
+first learn spring then springboot, that is the right way
+
+spring is foundation of springboot
+
+class A {
+  void show(){
+ 
+ 
+}
+}
+
+----
+
+IOC(inversion of control) we give control to spring framework to create object rather than new keyword, lifecycle management. all these things are handled by IOC. Dependecies are handled by Container
+
+ioc is container in spring
+
+
+Types of IOC
+
+There are two types
+
+1-Beanfactory
+2-Applicationcontext
+
+
+What is the difference?
+
+Beanfactory is a basic container, application context is an advance container
+it will support many things but( it will will support internalisation)
+
+Tomcat is a server on which we deploy our code and if we are using springboot it is inbuilt
+
+
+difference between setter and constructor injection?
+
+
+constructor injection is used when we have a mandatory dependency
+
+
+if there is only one constructor in an class there is no need to use autowired annotation. it automatically become constructor injection

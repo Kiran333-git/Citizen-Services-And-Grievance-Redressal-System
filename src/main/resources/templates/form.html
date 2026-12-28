@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Stage Form</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="/css/portal.css">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-primary mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/workflow">Workflow Management</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <h5 th:text="${stage.stageId != null} ? 'Edit Stage' : 'New Stage'" class="mb-3"></h5>
+
+            <div class="card">
+                <div class="card-body">
+                    <form th:action="${stage.stageId != null} ? @{/workflow/update/{id}(id=${stage.stageId})} : @{/workflow/save}"
+                          th:object="${stage}" method="post">
+
+                        <div class="mb-3">
+                            <label class="form-label">Request ID <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control"
+                                   th:field="*{requestId}"
+                                   th:classappend="${#fields.hasErrors('requestId')} ? 'is-invalid'"
+                                   placeholder="e.g. 1001" min="1"/>
+                            <div class="invalid-feedback" th:errors="*{requestId}">Invalid</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Approver Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control"
+                                   th:field="*{approverName}"
+                                   th:classappend="${#fields.hasErrors('approverName')} ? 'is-invalid'"
+                                   placeholder="e.g. Ravi Kumar"/>
+                            <div class="invalid-feedback" th:errors="*{approverName}">Invalid</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Action Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control"
+                                   th:field="*{actionDate}"
+                                   th:classappend="${#fields.hasErrors('actionDate')} ? 'is-invalid'"/>
+                            <div class="invalid-feedback" th:errors="*{actionDate}">Invalid</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Status <span class="text-danger">*</span></label>
+                            <select class="form-select" th:field="*{stageStatus}">
+                                <option value="">-- Select Status --</option>
+                                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option>
+                            </select>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Save</button>
+                            <a href="/workflow" class="btn btn-secondary">Cancel</a>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

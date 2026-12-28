@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citizen Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #e0f2fe 0%, #f8fafc 42%, #eef2ff 100%);
+        }
+        .login-shell {
+            max-width: 920px;
+        }
+        .login-card {
+            border: none;
+            border-radius: 16px;
+            background: #ffffff;
+            box-shadow: 0 20px 40px rgba(30, 41, 59, 0.12);
+        }
+        .portal-note {
+            border-radius: 14px;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        .form-control {
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            padding: 10px 12px;
+        }
+        .btn-login {
+            border-radius: 10px;
+            font-weight: 600;
+            padding: 10px 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container py-4 py-md-5 login-shell">
+    <div class="row g-4 align-items-center">
+        <div class="col-lg-5">
+            <div class="portal-note p-4 p-md-5">
+                <h1 class="h4 fw-bold mb-3">Citizen Access</h1>
+                <p class="mb-0 small">Sign in to view your profile, track service applications, and manage grievance activity from one secure panel.</p>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="login-card p-4 p-md-5">
+
+                <h2 class="mb-1 fs-3 fw-bold text-dark">Citizen Login</h2>
+                <p class="text-secondary mb-4">Verify your profile using registered details.</p>
+
+                <form th:action="@{/citizen/viewForm}" method="POST">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Full Name</label>
+                        <input type="text" name="fullName"
+                               th:value="${typedName}"
+                               th:classappend="${nameError} ? 'is-invalid' : ''"
+                               class="form-control" placeholder="Enter your full name" required />
+
+                        <div th:if="${nameError}" class="text-danger small mt-1 fw-bold" th:text="${nameError}"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">National ID Number</label>
+                        <input type="password" name="nationalIdNumber"
+                               th:value="${typedId}"
+                               th:classappend="${idError} ? 'is-invalid' : ''"
+                               class="form-control" placeholder="••••••••" required />
+
+                        <div th:if="${idError}" class="text-danger small mt-1 fw-bold" th:text="${idError}"></div>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-login">Login</button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<div id="popupTrigger" th:if="${showNotRegisteredPopup}" style="display: none;">true</div>
+
+<script>
+    // Pure Javascript code bina kisi Thymeleaf engine syntax crash ke chalega
+    var triggerContainer = document.getElementById("popupTrigger");
+
+    if (triggerContainer && triggerContainer.textContent.trim() === "true") {
+        alert("Citizen not registered!");
+        // OK click karte hi forward ho jayega regform route par
+        window.location.href = "/citizen/regform";
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+Spring Security:
+Its an farmework in java application:
+1.Authentication-The user provides a username and password
+Spring Security checks these credentials against your database.
+
+2.Authorization-Basically Role based access control
+We can tag with diiferent parts of applications likes role
+
+
+Basically Spring Security contain a series of checkpoints 
+1.CORS same domain
+2.Authentication
+3.Authorization
+
+CORS :
+
+https://abc.com is one origin.
+
+https://xyz.com is a completely different origin.
+
+Because the domain names are different (abc vs xyz), the browser treats them as completely separate islands.
+
+Access-Control-Allow-Origin: https://abc.com
+
+Step 1: Add the Dependency
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-security</artifactId>
+</dependency>
+
+Step 2: Create Your Security Configuration
+@Configuration
+@EnableWebSecurity // Turns on Spring Security
+
+
+1. Why Your Project Specifically Needs Spring Security
+Multi-Role Access Control (RBAC): Your project has six distinct roles 
+(Citizen, Service Officer, Verification Officer, Department Head, Grievance Officer, Admin). 
+Spring Security ensures a Citizen cannot approve their own service request,
+ and a Grievance Officer cannot access Admin system analytics.
+ 
+ 1.add dependency
+ 
+ 
+ default security login form
+ spring security does not how to fetch users data ,therefore we userdetail  interface
+ user store the complete object
+ 
+ donot put authentication on register page
+ 
+ why we are using username 
+ because its unique
+ 
+ whatever class we are passing in repo that data will return

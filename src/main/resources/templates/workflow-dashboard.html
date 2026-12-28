@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Workflow Creation Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="/css/portal.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        .header-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #1d4ed8, #2563eb);
+            color: #ffffff;
+        }
+        .module-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            background: #ffffff;
+        }
+        .label-note {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+            font-weight: 700;
+        }
+        .table-custom th { color: #e2e8f0 !important; }
+        .table-custom td { vertical-align: middle; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark mb-4 border-bottom border-secondary">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-info d-flex align-items-center gap-2" href="/workflow/dashboard">
+            <i class="bi bi-diagram-3"></i>
+            <span>Inter-Departmental Distribution Hub</span>
+        </a>
+        <a href="/workflow" class="btn btn-outline-light btn-sm">Back to Workflow Queue</a>
+    </div>
+</nav>
+
+<div class="container pb-4">
+    <div class="header-card p-4 mb-4 shadow-sm">
+        <h1 class="h4 mb-2">Workflow Routing Dashboard</h1>
+        <p class="mb-0 text-white-50">Create routing stages and monitor all active lifecycle entries in one place.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="module-card p-4 shadow-sm h-100">
+                <h5 class="mb-3">Route New Approval Stage</h5>
+                <form th:action="@{/workflow/route-ui}" th:object="${newStage}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label label-note">Request Token ID</label>
+                        <input type="number" th:field="*{requestId}" class="form-control" required/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label label-note">Target Department</label>
+                        <input type="text" th:field="*{department}" class="form-control" required/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label label-note">Initial Approver Identifier</label>
+                        <input type="text" th:field="*{approverName}" class="form-control" required/>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-bold mt-2">
+                        <i class="bi bi-send me-1"></i>
+                        Submit Chain Segment
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="module-card p-3 shadow-sm">
+                <h5 class="mb-3">All Active Registered Lifecycle Logs</h5>
+                <div class="table-responsive">
+                    <table class="table table-custom mb-0 align-middle">
+                        <thead>
+                        <tr>
+                            <th>Stage ID</th>
+                            <th>Request ID</th>
+                            <th>Live Document Reference</th>
+                            <th>Department</th>
+                            <th>Approver</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="stage : ${stages}">
+                            <td class="font-monospace" th:text="${stage.stageId}"></td>
+                            <td class="font-monospace text-primary" th:text="${stage.requestId}"></td>
+                            <td>
+                                <a th:href="@{/workflow/download/{id}(id=${stage.requestId})}"
+                                   target="_blank"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-file-earmark-arrow-down me-1"></i>
+                                    Stream Document
+                                </a>
+                            </td>
+                            <td th:text="${stage.department}"></td>
+                            <td th:text="${stage.approverName}"></td>
+                            <td>
+                                <span class="badge bg-secondary" th:text="${stage.stageStatus}">PENDING</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

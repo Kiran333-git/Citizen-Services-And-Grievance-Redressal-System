@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Citizen Registration</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #e2e8f0 0%, #f8fafc 45%, #dbeafe 100%);
+            color: #0f172a;
+        }
+        .reg-shell {
+            max-width: 980px;
+        }
+        .info-panel {
+            background: linear-gradient(155deg, #0f172a 0%, #1e3a8a 70%);
+            color: #e2e8f0;
+            border-radius: 18px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            box-shadow: 0 20px 44px rgba(15, 23, 42, 0.2);
+        }
+        .form-panel {
+            background: #ffffff;
+            border-radius: 18px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 16px 32px rgba(15, 23, 42, 0.1);
+        }
+        .label-muted {
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.86rem;
+            letter-spacing: 0.01em;
+        }
+        .form-control {
+            border-radius: 10px;
+            border-color: #cbd5e1;
+            padding-top: 0.62rem;
+            padding-bottom: 0.62rem;
+        }
+        .form-control:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.18);
+        }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 999px;
+            background: rgba(191, 219, 254, 0.18);
+            border: 1px solid rgba(191, 219, 254, 0.26);
+            color: #bfdbfe;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 6px 10px;
+        }
+        .btn-primary-soft {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            padding-top: 0.65rem;
+            padding-bottom: 0.65rem;
+        }
+        .btn-primary-soft:hover {
+            background: linear-gradient(135deg, #1d4ed8, #1e40af);
+        }
+    </style>
+</head>
+<body class="d-flex align-items-center py-4">
+<div class="container reg-shell">
+    <div class="row g-4 align-items-stretch">
+        <div class="col-lg-5">
+            <div class="info-panel h-100 p-4 p-md-5">
+                <span class="pill"><i class="bi bi-shield-check"></i> Secure Enrollment</span>
+                <h1 class="h3 fw-bold text-white mt-3 mb-3">Citizen Registration Portal</h1>
+                <p class="mb-3 text-light-emphasis">Please provide your official details to create your citizen profile and start using digital public services.</p>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="form-panel p-4 p-md-5">
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <div>
+                        <h2 class="h4 fw-bold mb-1">Create New Citizen Profile</h2>
+                        <p class="text-secondary mb-0 small">All fields are required for verification.</p>
+                    </div>
+                    <a class="btn btn-outline-secondary btn-sm" th:href="@{/}">
+                        <i class="bi bi-arrow-left"></i> Back
+                    </a>
+                </div>
+
+                <form th:action="@{/citizen/submit-form}" method="POST" th:object="${citizen}">
+                    <div class="mb-3">
+                        <label class="form-label label-muted">Full Name</label>
+                        <input type="text" th:field="*{fullName}" class="form-control" th:classappend="${#fields.hasErrors('fullName') ? 'is-invalid' : ''}" placeholder="Enter full name" required />
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label label-muted">Aadhaar Number</label>
+                        <input type="text" th:field="*{nationalIdNumber}" class="form-control" th:classappend="${#fields.hasErrors('nationalIdNumber') ? 'is-invalid' : ''}" minlength="12" maxlength="12" pattern="\d{12}" title="Enter Aadhaar number of 12 digits" inputmode="numeric" placeholder="12-digit Aadhaar number" required />
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('nationalIdNumber')}" th:errors="*{nationalIdNumber}"></div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label label-muted">Date of Birth</label>
+                            <input type="date" th:field="*{dateOfBirth}" class="form-control" th:classappend="${#fields.hasErrors('dateOfBirth') ? 'is-invalid' : ''}" required />
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('dateOfBirth')}" th:errors="*{dateOfBirth}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label label-muted">District</label>
+                            <input type="text" th:field="*{district}" class="form-control" th:classappend="${#fields.hasErrors('district') ? 'is-invalid' : ''}" placeholder="Enter district" required />
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('district')}" th:errors="*{district}"></div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary-soft text-white">Submit Registration</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
